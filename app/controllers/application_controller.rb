@@ -4,8 +4,7 @@ class ApplicationController < ActionController::API
   # Authenticates requests using a bearer token from the Authorization header.
   # Each consuming app holds its own token generated via ApiKey.create!.
   def authenticate_api_key
-    token = request.headers["Authorization"]&.delete_prefix("Bearer ")
-    @current_api_key = ApiKey.find_by(token: token) if token.present?
+    @current_api_key = ApiKey.authenticate(request.headers["Authorization"]&.delete_prefix("Bearer "))
     unless @current_api_key
       render json: { error: "Unauthorised" }, status: :unauthorized
     end

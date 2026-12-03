@@ -1,5 +1,5 @@
 secure:
   name: secure
-  token: test_token_secure
+  token_digest: <%= Digest::SHA256.hexdigest("test_token_secure") %>
   webhook_secret: test_webhook_secret_secure
   github_repo: example-org/secure

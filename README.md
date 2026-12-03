@@ -57,17 +57,30 @@ Point the GitHub (App or repository) webhook at
 secret in `GITHUB_WEBHOOK_SECRET` - inbound webhooks are verified against
 `X-Hub-Signature-256`.
 
+### Encryption keys
+
+Webhook secrets are encrypted with Active Record encryption. Generate keys
+with `bin/rails db:encryption:init` and set them as
+`ACTIVE_RECORD_ENCRYPTION_PRIMARY_KEY`,
+`ACTIVE_RECORD_ENCRYPTION_DETERMINISTIC_KEY` and
+`ACTIVE_RECORD_ENCRYPTION_KEY_DERIVATION_SALT` (or under
+`active_record_encryption` in credentials). Development and test use fixed
+keys.
+
 ### Onboarding an application
 
 Each consuming app is one `ApiKey` record - no config files, no deploys:
 
 ```ruby
-ApiKey.create!(name: "myapp", github_repo: "my-org/myapp")
+key = ApiKey.create!(name: "myapp", github_repo: "my-org/myapp")
+key.token # shown once
 ```
 
 The record carries everything the app needs: `token` (Bearer auth),
 `webhook_secret` (verifying closure callbacks) and the GitHub repository its
-reports are filed on. An app may only create/update reports whose `source`
+reports are filed on. Only a SHA-256 digest of the token is stored, so copy it
+from the new record; the webhook secret is encrypted with Active Record
+encryption (set the `ACTIVE_RECORD_ENCRYPTION_*` keys, see below). An app may only create/update reports whose `source`
 matches its own key name.
 
 If the app is Rails, install the [`bug_reports_client`](client/README.md)

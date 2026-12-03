@@ -58,7 +58,7 @@ class WebhooksControllerTest < ActionDispatch::IntegrationTest
       post api_error_reports_url,
         params: { error_report: { title: "[Error] Boom", description: "x", source: "secure",
                                   fingerprint: "fp_del", occurred_at: Time.current.iso8601 } }.to_json,
-        headers: { "Authorization" => "Bearer #{api_keys(:secure).token}", "Content-Type" => "application/json" }
+        headers: { "Authorization" => "Bearer test_token_secure", "Content-Type" => "application/json" }
     end
 
     assert_response :accepted

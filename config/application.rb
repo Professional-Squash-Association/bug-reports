@@ -28,5 +28,12 @@ module BugReports
     # Middleware like session, flash, cookies can be added back manually.
     # Skip views, helpers and assets when generating a new resource.
     config.api_only = true
+
+    # Keys for encrypted columns. Set in the environment, or in credentials as
+    # active_record_encryption; an unset variable leaves credentials in charge.
+    %w[primary_key deterministic_key key_derivation_salt].each do |name|
+      value = ENV["ACTIVE_RECORD_ENCRYPTION_#{name.upcase}"]
+      config.active_record.encryption[name] = value if value.present?
+    end
   end
 end
