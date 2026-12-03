@@ -4,6 +4,7 @@
 #
 # The generated token (Bearer auth) and webhook_secret (callback signing) are
 # what the app configures as BUG_REPORT_API_KEY and BUG_REPORT_WEBHOOK_SECRET.
+# Only the token's digest is stored, so copy the token when it is printed.
 #
 # In development, a demo key is created so the API is usable out of the box.
 if Rails.env.development? && ApiKey.none?

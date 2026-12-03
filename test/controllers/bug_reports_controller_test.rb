@@ -5,7 +5,7 @@ class Api::BugReportsControllerTest < ActionDispatch::IntegrationTest
     @api_key = api_keys(:secure)
     @headers = {
       "Content-Type" => "application/json",
-      "Authorization" => "Bearer #{@api_key.token}"
+      "Authorization" => "Bearer test_token_secure"
     }
   end
 

@@ -5,7 +5,7 @@ require "test_helper"
 class ErrorReportsControllerTest < ActionDispatch::IntegrationTest
   setup do
     @api_key = api_keys(:secure)
-    @headers = { "Authorization" => "Bearer #{@api_key.token}", "Content-Type" => "application/json" }
+    @headers = { "Authorization" => "Bearer test_token_secure", "Content-Type" => "application/json" }
     @payload = {
       error_report: {
         title: "[Error]: NoMethodError in app/models/player.rb:12",

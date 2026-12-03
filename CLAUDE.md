@@ -15,7 +15,7 @@ Self-hostable bug report tracking service. API-only Rails app; the
 ### Key Models
 
 - **BugReport** — core domain model. Tracks title, description, severity (`low/medium/high/critical`), status (`pending/closed`), report type (`bug/feature`), source app, reporter info, callback URL, and linked GitHub issue details.
-- **ApiKey** — one record per consuming app: Bearer `token`, `webhook_secret` for callback signing, and `github_repo` (owner/repository) where that app's issues are filed. Secrets auto-generated on create. Onboard apps with `ApiKey.create!(name:, github_repo:)`.
+- **ApiKey** — one record per consuming app: Bearer token (only its SHA-256 `token_digest` is stored; the plain `token` is readable once on the new record), `webhook_secret` (AR-encrypted) for callback signing, and `github_repo` (owner/repository) where that app's issues are filed. Secrets auto-generated on create. Onboard apps with `ApiKey.create!(name:, github_repo:)`.
 
 ### Jobs
 
