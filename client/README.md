@@ -258,11 +258,11 @@ bin/rails db:migrate` to pick up the events table.
 ## Webhook contract
 
 The API POSTs closure callbacks to `<APP_HOST><mount_path>/webhook`, signed
-with your app's webhook secret. Preferred scheme: `X-Timestamp` plus
+with your app's webhook secret: `X-Timestamp` plus
 `X-Signature-Timestamped: sha256=<hex>` where the HMAC-SHA256 covers
 `"<timestamp>.<body>"` - the engine rejects timestamps older than 5 minutes
-(replay protection). A legacy body-only `X-Signature` is also accepted when
-no timestamp is sent. Bodies over 1 MB are rejected outright. The engine
+(replay protection). The legacy body-only `X-Signature` is not accepted
+(since 0.1.5). Bodies over 1 MB are rejected outright. The engine
 verifies the signature, marks the local report closed, and returns 200. The
 callback URL must be public HTTPS.
 

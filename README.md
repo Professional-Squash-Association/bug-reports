@@ -141,8 +141,9 @@ a JSON POST signed with that app's `webhook_secret`:
 - `X-Timestamp` - unix seconds, and
 - `X-Signature-Timestamped: sha256=<hex>` - HMAC-SHA256 over
   `"<timestamp>.<body>"` (receivers should reject stale timestamps), plus
-- `X-Signature: sha256=<hex>` - legacy HMAC over the body alone, kept for
-  older receivers.
+- `X-Signature: sha256=<hex>` - legacy HMAC over the body alone, kept only
+  until every receiver runs `bug_reports_client` 0.1.5 or later, which
+  ignores it. Do not verify it in new receivers: it allows replays.
 
 The `bug_reports_client` engine implements the receiving side, including
 replay protection.
