@@ -28,7 +28,7 @@ class NotifySourceAppJob < ApplicationJob
 
     # Sign with the per-app webhook secret so each app can verify independently.
     # A timestamp is included in the signature so receivers can reject
-    # replayed callbacks; X-Signature (body-only) is kept for older receivers.
+    # replayed callbacks; X-Signature (body-only) is kept until every app runs client 0.1.5+.
     timestamp = Time.current.to_i.to_s
     signature = OpenSSL::HMAC.hexdigest("SHA256", api_key.webhook_secret, payload)
     timestamped_signature = OpenSSL::HMAC.hexdigest("SHA256", api_key.webhook_secret, "#{timestamp}.#{payload}")

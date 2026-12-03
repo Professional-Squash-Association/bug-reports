@@ -3,8 +3,10 @@ module BugReportsClient
   # GitHub issue is closed. Deliberately inherits from ActionController::Base
   # (not the host's ApplicationController) so no host auth chain or callbacks
   # interfere with machine-to-machine requests. Payloads are verified with a
-  # per-app HMAC-SHA256 signature before anything is touched; when the sender
-  # includes a signed timestamp, stale (replayed) callbacks are rejected too.
+  # per-app HMAC-SHA256 signature over a timestamp and the body before
+  # anything is touched, and stale (replayed) callbacks are rejected. The old
+  # body-only X-Signature is ignored: it carries no timestamp, so a captured
+  # callback could be replayed forever.
   class WebhooksController < ActionController::Base
     class SignatureError < StandardError; end
 
@@ -46,11 +48,8 @@ module BugReportsClient
 
     private
 
-    # Verifies the HMAC-SHA256 signature using the per-app webhook secret.
-    # Preferred scheme: X-Timestamp + X-Signature-Timestamped, where the HMAC
-    # covers "<timestamp>.<body>" and the timestamp must be recent (replay
-    # protection). Falls back to the legacy body-only X-Signature when no
-    # timestamp headers are sent.
+    # X-Signature-Timestamped is an HMAC over "<timestamp>.<body>" keyed on the
+    # per-app webhook secret; X-Timestamp must be within the tolerance.
     def verify_signature!(raw_body)
       secret = BugReportsClient.config.webhook_secret
       if secret.blank?
@@ -58,14 +57,6 @@ module BugReportsClient
         raise SignatureError, "Webhook secret not configured"
       end
 
-      if request.headers["X-Timestamp"].present?
-        verify_timestamped!(secret, raw_body)
-      else
-        verify_legacy!(secret, raw_body)
-      end
-    end
-
-    def verify_timestamped!(secret, raw_body)
       timestamp = request.headers["X-Timestamp"].to_s
       unless timestamp.match?(/\A\d+\z/) && (Time.current.to_i - timestamp.to_i).abs <= TIMESTAMP_TOLERANCE
         Rails.logger.warn "BugReportsClient: webhook timestamp stale or malformed"
@@ -77,16 +68,6 @@ module BugReportsClient
 
       unless ActiveSupport::SecurityUtils.secure_compare(signature, expected)
         Rails.logger.warn "BugReportsClient: webhook timestamped signature mismatch"
-        raise SignatureError, "Invalid signature"
-      end
-    end
-
-    def verify_legacy!(secret, raw_body)
-      signature = request.headers["X-Signature"].to_s
-      expected = "sha256=#{OpenSSL::HMAC.hexdigest('SHA256', secret, raw_body)}"
-
-      unless ActiveSupport::SecurityUtils.secure_compare(signature, expected)
-        Rails.logger.warn "BugReportsClient: webhook signature mismatch"
         raise SignatureError, "Invalid signature"
       end
     end

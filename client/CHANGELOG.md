@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.5 (3 December 2026)
+
+- Closure callbacks must carry `X-Timestamp` and `X-Signature-Timestamped`.
+  The legacy body-only `X-Signature` is no longer accepted: it has no
+  timestamp, so a captured callback could be replayed at any time. The
+  bug-reports API has sent the timestamped headers since the engine's first
+  release, so hosts need no changes. A self-hosted API older than that must
+  be upgraded first.
+
 ## 0.1.4 (16 October 2026)
 
 - The engine's helpers and the error-context `before_action` are now added
